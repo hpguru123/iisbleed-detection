@@ -1,0 +1,32 @@
+rule iisbleed_w3wp_spawns_shell_lolbin_or_recon {
+
+  meta:
+    author = "Derek A. Whigham (Pinpoint Security)"
+    description = "IIS worker (w3wp.exe) spawns a shell, LOLBin, download, persistence, credential or recon tool - possible web shell or RCE"
+    severity = "High"
+    priority = "High"
+    mitre_attack_tactic = "Persistence, Execution, Defense Evasion, Command and Control, Credential Access, Discovery"
+    mitre_attack_technique = "T1505.003, T1059, T1218, T1105, T1003, T1082, T1033"
+    reference = "https://lolbas-project.github.io/"
+    created = "2026-12-09"
+
+  events:
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    re.regex($proc.principal.process.file.full_path, `\\w3wp\.exe$`) nocase
+    re.regex($proc.target.process.file.full_path,
+      `\\(bash|cmd|cscript|powershell|powershell_ise|pwsh|wscript|wsl|cmstp|control|forfiles|hh|installutil|mavinject|msbuild|msiexec|mshta|msxsl|odbcconf|pcalua|regasm|regsvcs|regsvr32|rundll32|scriptrunner|syncappvpublishingserver|wmic|bitsadmin|certreq|certutil|curl|desktopimgdownldr|expand|finger|ftp|makecab|tftp|at|bcdedit|icacls|netsh|reg|sc|schtasks|takeown|wevtutil|cmdkey|diskshadow|esentutl|ntdsutil|vssadmin|arp|dsquery|hostname|ipconfig|klist|net|net1|netstat|nltest|nslookup|ping|qprocess|query|quser|qwinsta|route|systeminfo|tasklist|whoami)\.exe$`) nocase
+    $host = $proc.principal.hostname
+
+  match:
+    $host over 5m
+
+  outcome:
+    $risk_score = 80
+    $parent_path = array_distinct($proc.principal.process.file.full_path)
+    $child_paths = array_distinct($proc.target.process.file.full_path)
+    $command_lines = array_distinct($proc.target.process.command_line)
+    $users = array_distinct($proc.principal.user.userid)
+
+  condition:
+    $proc
+}

@@ -1,0 +1,123 @@
+title: IISBleed - IIS Worker Spawns Shell, LOLBin or Recon Tool
+id: 6f3c2b1e-9a4d-4e57-8c2a-1b7e5d9f0a31
+status: experimental
+description: >
+  Detects the IIS worker process (w3wp.exe) spawning a command shell, script
+  host, LOLBAS proxy-execution or download binary, persistence/credential
+  tooling or a reconnaissance utility. This points to web shell activity or
+  remote code execution through an IIS application.
+references:
+  - https://lolbas-project.github.io/
+author: Derek A. Whigham (Pinpoint Security)
+date: 2026-12-09
+modified: 2026-12-09
+tags:
+  - attack.persistence
+  - attack.t1505.003   # Server Software Component: Web Shell
+  - attack.execution
+  - attack.t1059       # Command and Scripting Interpreter
+  - attack.defense-evasion
+  - attack.t1218       # System Binary Proxy Execution
+  - attack.command-and-control
+  - attack.t1105       # Ingress Tool Transfer
+  - attack.credential-access
+  - attack.t1003       # OS Credential Dumping
+  - attack.discovery
+  - attack.t1082       # System Information Discovery
+  - attack.t1033       # System Owner/User Discovery
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\w3wp.exe'
+  selection_child:
+    Image|endswith:
+      # 1. Shells & script hosts
+      - '\bash.exe'
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\wsl.exe'
+      # 2. Proxy / signed-binary execution (LOLBAS)
+      - '\cmstp.exe'
+      - '\control.exe'
+      - '\forfiles.exe'
+      - '\hh.exe'
+      - '\installutil.exe'
+      - '\mavinject.exe'
+      - '\msbuild.exe'
+      - '\msiexec.exe'
+      - '\mshta.exe'
+      - '\msxsl.exe'
+      - '\odbcconf.exe'
+      - '\pcalua.exe'
+      - '\regasm.exe'
+      - '\regsvcs.exe'
+      - '\regsvr32.exe'
+      - '\rundll32.exe'
+      - '\scriptrunner.exe'
+      - '\syncappvpublishingserver.exe'
+      - '\wmic.exe'
+      # 3. Download & file transfer
+      - '\bitsadmin.exe'
+      - '\certreq.exe'
+      - '\certutil.exe'
+      - '\curl.exe'
+      - '\desktopimgdownldr.exe'
+      - '\expand.exe'
+      - '\finger.exe'
+      - '\ftp.exe'
+      - '\makecab.exe'
+      - '\tftp.exe'
+      # 4. Persistence & defence evasion
+      - '\at.exe'
+      - '\bcdedit.exe'
+      - '\icacls.exe'
+      - '\netsh.exe'
+      - '\reg.exe'
+      - '\sc.exe'
+      - '\schtasks.exe'
+      - '\takeown.exe'
+      - '\wevtutil.exe'
+      # 5. Credential & data access
+      - '\cmdkey.exe'
+      - '\diskshadow.exe'
+      - '\esentutl.exe'
+      - '\ntdsutil.exe'
+      - '\vssadmin.exe'
+      # 6. Discovery / recon
+      - '\arp.exe'
+      - '\dsquery.exe'
+      - '\hostname.exe'
+      - '\ipconfig.exe'
+      - '\klist.exe'
+      - '\net.exe'
+      - '\net1.exe'
+      - '\netstat.exe'
+      - '\nltest.exe'
+      - '\nslookup.exe'
+      - '\ping.exe'
+      - '\qprocess.exe'
+      - '\query.exe'
+      - '\quser.exe'
+      - '\qwinsta.exe'
+      - '\route.exe'
+      - '\systeminfo.exe'
+      - '\tasklist.exe'
+      - '\whoami.exe'
+  condition: selection_parent and selection_child
+fields:
+  - ParentImage
+  - Image
+  - OriginalFileName
+  - CommandLine
+  - User
+  - ParentCommandLine
+falsepositives:
+  - IIS-hosted apps that legitimately shell out (admin, health-check or report scripts). Baseline per app pool and exclude on CommandLine.
+  - ping.exe, nslookup.exe and msiexec.exe are the most likely to be noisy in some environments.
+level: high
