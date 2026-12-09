@@ -1,0 +1,129 @@
+[metadata]
+creation_date = "2026/12/09"
+integration = ["endpoint", "windows", "sysmon_windows"]
+maturity = "development"
+updated_date = "2026/12/09"
+
+[rule]
+author = ["Derek A. Whigham (Pinpoint Security)"]
+description = """
+Detects the IIS worker process (w3wp.exe) spawning a command shell, script host, LOLBAS proxy-execution or download binary, persistence/credential tooling or a reconnaissance utility. This points to web shell activity or remote code execution through an IIS application.
+"""
+false_positives = [
+    "IIS-hosted apps that legitimately shell out (admin, health-check or report scripts). Baseline per app pool and add exceptions on process.command_line.",
+    "ping.exe, nslookup.exe and msiexec.exe are the most likely to be noisy in some environments.",
+]
+from = "now-9m"
+index = ["logs-endpoint.events.process-*", "logs-windows.sysmon_operational-*", "winlogbeat-*", "logs-system.security*"]
+language = "eql"
+license = "MIT"
+name = "IISBleed - IIS Worker Spawns Shell, LOLBin or Recon Tool"
+references = ["https://github.com/hpguru123/iisbleed-detection", "https://lolbas-project.github.io/"]
+risk_score = 73
+rule_id = "6f3c2b1e-9a4d-4e57-8c2a-1b7e5d9f0a31"
+severity = "high"
+tags = ["Domain: Endpoint", "OS: Windows", "Use Case: Threat Detection", "Tactic: Persistence", "Tactic: Execution", "Tactic: Discovery", "Data Source: Elastic Defend", "Data Source: Sysmon"]
+timestamp_override = "event.ingested"
+type = "eql"
+
+query = '''
+process where host.os.type == "windows" and event.type == "start" and
+  process.parent.name : "w3wp.exe" and
+  process.name : (
+    "bash.exe", "cmd.exe", "cscript.exe", "powershell.exe", "powershell_ise.exe", "pwsh.exe",
+    "wscript.exe", "wsl.exe", "cmstp.exe", "control.exe", "forfiles.exe", "hh.exe",
+    "installutil.exe", "mavinject.exe", "msbuild.exe", "msiexec.exe", "mshta.exe", "msxsl.exe",
+    "odbcconf.exe", "pcalua.exe", "regasm.exe", "regsvcs.exe", "regsvr32.exe", "rundll32.exe",
+    "scriptrunner.exe", "syncappvpublishingserver.exe", "wmic.exe", "bitsadmin.exe", "certreq.exe", "certutil.exe",
+    "curl.exe", "desktopimgdownldr.exe", "expand.exe", "finger.exe", "ftp.exe", "makecab.exe",
+    "tftp.exe", "at.exe", "bcdedit.exe", "icacls.exe", "netsh.exe", "reg.exe",
+    "sc.exe", "schtasks.exe", "takeown.exe", "wevtutil.exe", "cmdkey.exe", "diskshadow.exe",
+    "esentutl.exe", "ntdsutil.exe", "vssadmin.exe", "arp.exe", "dsquery.exe", "hostname.exe",
+    "ipconfig.exe", "klist.exe", "net.exe", "net1.exe", "netstat.exe", "nltest.exe",
+    "nslookup.exe", "ping.exe", "qprocess.exe", "query.exe", "quser.exe", "qwinsta.exe",
+    "route.exe", "systeminfo.exe", "tasklist.exe", "whoami.exe"
+  )
+'''
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1505"
+name = "Server Software Component"
+reference = "https://attack.mitre.org/techniques/T1505/"
+
+[[rule.threat.technique.subtechnique]]
+id = "T1505.003"
+name = "Web Shell"
+reference = "https://attack.mitre.org/techniques/T1505/003/"
+
+[rule.threat.tactic]
+id = "TA0003"
+name = "Persistence"
+reference = "https://attack.mitre.org/tactics/TA0003/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1218"
+name = "System Binary Proxy Execution"
+reference = "https://attack.mitre.org/techniques/T1218/"
+
+[rule.threat.tactic]
+id = "TA0005"
+name = "Defense Evasion"
+reference = "https://attack.mitre.org/tactics/TA0005/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1105"
+name = "Ingress Tool Transfer"
+reference = "https://attack.mitre.org/techniques/T1105/"
+
+[rule.threat.tactic]
+id = "TA0011"
+name = "Command and Control"
+reference = "https://attack.mitre.org/tactics/TA0011/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1003"
+name = "OS Credential Dumping"
+reference = "https://attack.mitre.org/techniques/T1003/"
+
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1082"
+name = "System Information Discovery"
+reference = "https://attack.mitre.org/techniques/T1082/"
+
+[rule.threat.tactic]
+id = "TA0007"
+name = "Discovery"
+reference = "https://attack.mitre.org/tactics/TA0007/"

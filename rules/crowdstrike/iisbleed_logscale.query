@@ -1,0 +1,5 @@
+// IISBleed - Falcon LogScale / Next-Gen SIEM hunting query
+#event_simpleName=ProcessRollup2 event_platform=Win
+| ParentBaseFileName=/^w3wp\.exe$/i
+| FileName=/^(bash|cmd|cscript|powershell|powershell_ise|pwsh|wscript|wsl|cmstp|control|forfiles|hh|installutil|mavinject|msbuild|msiexec|mshta|msxsl|odbcconf|pcalua|regasm|regsvcs|regsvr32|rundll32|scriptrunner|syncappvpublishingserver|wmic|bitsadmin|certreq|certutil|curl|desktopimgdownldr|expand|finger|ftp|makecab|tftp|at|bcdedit|icacls|netsh|reg|sc|schtasks|takeown|wevtutil|cmdkey|diskshadow|esentutl|ntdsutil|vssadmin|arp|dsquery|hostname|ipconfig|klist|net|net1|netstat|nltest|nslookup|ping|qprocess|query|quser|qwinsta|route|systeminfo|tasklist|whoami)\.exe$/i
+| table([@timestamp, ComputerName, UserName, ParentBaseFileName, FileName, CommandLine, SHA256HashData])

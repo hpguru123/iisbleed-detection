@@ -1,0 +1,58 @@
+{
+  "rule_group": "IISBleed",
+  "description": "IIS worker process (w3wp.exe) spawning shells, LOLBAS binaries or recon tools - possible web shell / RCE",
+  "platform": "Windows",
+  "rules": [
+    {
+      "name": "IISBleed - IIS worker spawns shell, LOLBin or recon tool",
+      "description": "Detects the IIS worker process (w3wp.exe) spawning a command shell, script host, LOLBAS proxy-execution or download binary, persistence/credential tooling or a reconnaissance utility. This points to web shell activity or remote code execution through an IIS application.",
+      "type": "Process Creation",
+      "severity": "High",
+      "start_action": "Detect",
+      "fields": {
+        "Parent Image Filename": ".*\\\\w3wp\\.exe",
+        "Image Filename": ".*\\\\(bash|cmd|cscript|powershell|powershell_ise|pwsh|wscript|wsl|cmstp|control|forfiles|hh|installutil|mavinject|msbuild|msiexec|mshta|msxsl|odbcconf|pcalua|regasm|regsvcs|regsvr32|rundll32|scriptrunner|syncappvpublishingserver|wmic|bitsadmin|certreq|certutil|curl|desktopimgdownldr|expand|finger|ftp|makecab|tftp|at|bcdedit|icacls|netsh|reg|sc|schtasks|takeown|wevtutil|cmdkey|diskshadow|esentutl|ntdsutil|vssadmin|arp|dsquery|hostname|ipconfig|klist|net|net1|netstat|nltest|nslookup|ping|qprocess|query|quser|qwinsta|route|systeminfo|tasklist|whoami)\\.exe"
+      },
+      "hits": [
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\System32\\cmd.exe"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\System32\\HOSTNAME.EXE"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\System32\\whoami.exe"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\System32\\rundll32.exe"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\System32\\certutil.exe"
+        }
+      ],
+      "misses": [
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\vbc.exe"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\cmd.exe",
+          "Image Filename": "C:\\Windows\\System32\\whoami.exe"
+        },
+        {
+          "Parent Image Filename": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+          "Image Filename": "C:\\Windows\\System32\\chat.exe"
+        }
+      ]
+    }
+  ]
+}
